@@ -21,14 +21,15 @@ public sealed class BitlyOpenApiClientUtil : IBitlyOpenApiClientUtil
 
     public BitlyOpenApiClientUtil(IBitlyOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<BitlyOpenApiClient>(async token =>
+        _client = new AsyncSingleton<BitlyOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token)
+            var (clientProvider, config) = ((IBitlyOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token)
                                                         .NoSync();
 
-            var apiKey = configuration.GetStringStrict("Bitly:ApiKey");
-            string authHeaderName = configuration["Bitly:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Bitly:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Bitly:ApiKey");
+            string authHeaderName = config["Bitly:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Bitly:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
