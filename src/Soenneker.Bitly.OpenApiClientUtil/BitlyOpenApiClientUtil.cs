@@ -29,8 +29,8 @@ public sealed class BitlyOpenApiClientUtil : IBitlyOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Bitly:ApiKey");
             string authHeaderName = config["Bitly:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Bitly:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Bitly:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
 
